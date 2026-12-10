@@ -222,14 +222,14 @@ type ChatRoom struct {
 	ChatID      string          `json:"chat_id" db:"chat_id"`
 	SenderID    string          `json:"sender_id" db:"sender_id"`
 	ReceiverID  string          `json:"-" db:"receiver_id"`
-	Receiver    *DisplayUser    `json:"receiver" db:"-"`
+	Receiver    *DisplayUser    `json:"receiver" db:"-" extensions:"x-nullable"`
 	UnreadCount int64           `json:"unread_count" db:"unread_count"`
-	LastSeenAt  *time.Time      `json:"last_seen_at" db:"last_seen_at" example:"2023-10-01T04:00:00Z"`
+	LastSeenAt  *time.Time      `json:"last_seen_at" db:"last_seen_at" example:"2023-10-01T04:00:00Z" extensions:"x-nullable"`
 	Status      ChatAnnotation  `json:"status" db:"status" swaggertype:"string" enums:"NONE,TODO,DONE,DELETED" example:"NONE"`
 	ControlFlag ChatControlFlag `json:"-" db:"control_flag"`
 	IsPinned    bool            `json:"is_pinned" db:"is_pinned"`
 	// 這一側自己取的名稱，對方看不到。nil 表示沒設過，是否退回 Receiver.Name 由呼叫端決定。
-	Name *string `json:"name" db:"name"`
+	Name *string `json:"name" db:"name" extensions:"x-nullable"`
 
 	// HiddenAt is when this side archived the room (封存): nil means never. The room
 	// stops being listed until the room's own updated_at passes it, which is what a
@@ -248,15 +248,15 @@ type ChatRoom struct {
 	CreatedAt              time.Time             `json:"created_at" db:"created_at" example:"2023-10-01T04:00:00Z"`
 	UpdatedAt              time.Time             `json:"-" db:"updated_at"`
 	LastMessageID          *string               `json:"-" db:"last_message_id"`
-	LastMessage            *Message              `json:"last_message" db:"-"`
-	PostID                 *string               `json:"post_id" db:"post_id"`
+	LastMessage            *Message              `json:"last_message" db:"-" extensions:"x-nullable"`
+	PostID                 *string               `json:"post_id" db:"post_id" extensions:"x-nullable"`
 	BusinessCardSnapshotID *string               `json:"-" db:"business_card_snapshot_id"`
 	Role                   Role                  `json:"role" db:"-"`
-	HireStatus             *HireStatus           `json:"hire_status" db:"-" default:"INACTIVE" example:"INACTIVE"`
+	HireStatus             *HireStatus           `json:"hire_status" db:"-" default:"INACTIVE" example:"INACTIVE" extensions:"x-nullable"`
 	AccessStatus           AccessStatus          `json:"access_status" db:"access_status" swaggertype:"string" enums:"LOCKED,UNLOCKED" example:"LOCKED"`
-	ResumeSnapshot         *ChatResumeSnapshot   `json:"resume_snapshot" db:"-"`
-	BusinessCardSnapshot   *BusinessCardSnapshot `json:"business_card_snapshot" db:"-"`
-	HireContact            *HireContact          `json:"hire_contact" db:"hire_contact"`
+	ResumeSnapshot         *ChatResumeSnapshot   `json:"resume_snapshot" db:"-" extensions:"x-nullable"`
+	BusinessCardSnapshot   *BusinessCardSnapshot `json:"business_card_snapshot" db:"-" extensions:"x-nullable"`
+	HireContact            *HireContact          `json:"hire_contact" db:"hire_contact" extensions:"x-nullable"`
 }
 
 func (p ChatRoom) Feedtype() feedmodel.FeedType {
@@ -273,7 +273,7 @@ func (p ChatRoom) GetID() string {
 
 type ChatResumeSnapshot struct {
 	ID      string         `json:"id"`
-	Content *ResumeContent `json:"content"`
+	Content *ResumeContent `json:"content" extensions:"x-nullable"`
 	IsRead  bool           `json:"is_read"`
 	Status  ResumeStatus   `json:"status" swaggertype:"string" enums:"LOCKED,UNLOCKED" example:"LOCKED"`
 }
@@ -299,11 +299,11 @@ type DisplayUser struct {
 	Name        string  `json:"name"`
 	Picture     string  `json:"picture"`
 	Gender      string  `json:"gender"`
-	Character   *string `json:"character"`
+	Character   *string `json:"character" extensions:"x-nullable"`
 	IsAnonymous bool    `json:"is_anonymous"`
 	PushToken   *string `json:"-"`
 	// Name and picture are not masked, so this is the only sign they are gone.
-	DeletedAt *time.Time `json:"deleted_at" example:"2026-08-20T03:12:44Z"`
+	DeletedAt *time.Time `json:"deleted_at" example:"2026-08-20T03:12:44Z" extensions:"x-nullable"`
 }
 
 type Money struct {

@@ -19,7 +19,7 @@ const (
 type Media struct {
 	ID         string `json:"-" db:"id"`
 	URL        URL    `json:"url" db:"url"`
-	PreviewURL *URL   `json:"preview_url" db:"preview_url"`
+	PreviewURL *URL   `json:"preview_url" db:"preview_url" extensions:"x-nullable"`
 
 	Placeholder *string   `json:"placeholder,omitempty" db:"placeholder"`
 	Type        MediaType `json:"type" db:"type"`

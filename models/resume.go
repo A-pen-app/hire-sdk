@@ -10,15 +10,15 @@ import (
 
 type ResumeContent struct {
 	// common
-	RealName           *string             `json:"real_name"`
-	Email              *string             `json:"email"`
-	PhoneNumber        *string             `json:"phone_number"`
-	PreferredLocations []string            `json:"preferred_locations"`
-	ExpectedSalary     *string             `json:"expected_salary"`
-	CollaborationTypes []CollaborationType `json:"collaboration_types"`
-	AvailableStartDate *string             `json:"available_start_date"`
-	SpecialRequirement *string             `json:"special_requirement"`
-	ContactTimes       []ContactTime       `json:"contact_times"`
+	RealName           *string             `json:"real_name" extensions:"x-nullable"`
+	Email              *string             `json:"email" extensions:"x-nullable"`
+	PhoneNumber        *string             `json:"phone_number" extensions:"x-nullable"`
+	PreferredLocations []string            `json:"preferred_locations" extensions:"x-nullable"`
+	ExpectedSalary     *string             `json:"expected_salary" extensions:"x-nullable"`
+	CollaborationTypes []CollaborationType `json:"collaboration_types" extensions:"x-nullable"`
+	AvailableStartDate *string             `json:"available_start_date" extensions:"x-nullable"`
+	SpecialRequirement *string             `json:"special_requirement" extensions:"x-nullable"`
+	ContactTimes       []ContactTime       `json:"contact_times" extensions:"x-nullable"`
 	Gender             *string             `json:"gender,omitempty"`
 	// for doctor
 	Position        *string  `json:"position,omitempty"`
@@ -110,7 +110,7 @@ type ContactTime struct {
 
 type AlmaMater struct {
 	Key         string  `json:"key"`
-	CustomValue *string `json:"custom_value"`
+	CustomValue *string `json:"custom_value" extensions:"x-nullable"`
 }
 
 type CollaborationType int
@@ -166,7 +166,7 @@ type Resume struct {
 type ResumeSnapshot struct {
 	ID        string         `json:"id" db:"id"`
 	ResumeID  string         `json:"-" db:"resume_id"`
-	Content   *ResumeContent `json:"content" db:"content"`
+	Content   *ResumeContent `json:"content" db:"content" extensions:"x-nullable"`
 	CreatedAt time.Time      `json:"-" db:"created_at"`
 }
 

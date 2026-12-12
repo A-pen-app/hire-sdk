@@ -82,6 +82,6 @@ type BusinessCard struct {
 type BusinessCardSnapshot struct {
 	ID             string               `json:"id" db:"id"`
 	BusinessCardID string               `json:"-" db:"business_card_id"`
-	Content        *BusinessCardContent `json:"content" db:"content"`
+	Content        *BusinessCardContent `json:"content" db:"content" extensions:"x-nullable"`
 	CreatedAt      time.Time            `json:"-" db:"created_at"`
 }

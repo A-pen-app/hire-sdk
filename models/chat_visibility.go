@@ -12,7 +12,7 @@ import "time"
 //
 // Both columns live on the per-user chat_thread row, which is what makes archive and
 // delete one-sided: writing one participant's row never affects the other's. They are
-// nullable timestamptz here, so nil is "never archived" / "never deleted".
+// nullable timestamp columns holding UTC, so nil is "never archived" / "never deleted".
 //
 // Most of the work is done in SQL — GetChats applies R1 and GetMessages applies R2 —
 // so these functions exist for the one place that cannot: a chat's last_message_id

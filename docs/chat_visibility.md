@@ -220,13 +220,14 @@ Two new columns:
 
 ```sql
 ALTER TABLE public.chat_thread
-    ADD COLUMN IF NOT EXISTS hidden_at  timestamptz,
-    ADD COLUMN IF NOT EXISTS cleared_at timestamptz;
+    ADD COLUMN IF NOT EXISTS hidden_at  timestamp,
+    ADD COLUMN IF NOT EXISTS cleared_at timestamp;
 ```
 
-> **Status:** applied on dev as of 2026-09-10 — `\d public.chat_thread` in the `hiring`
-> DB shows both, as `timestamp with time zone`. Prod has to be checked separately, though
-> the code no longer depends on the answer — see below.
+> **Status:** both columns exist on dev and prod. They were added as
+> `timestamp with time zone` (dev on 2026-09-10) and later converted, with the `hiring`
+> DB's other time columns, to `timestamp without time zone` holding UTC (MST-786). The
+> code does not depend on whether they exist — see below.
 
 #### The DDL and the deploy are in no particular order
 

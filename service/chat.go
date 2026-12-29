@@ -18,9 +18,10 @@ type chatService struct {
 	m  store.Media
 	s  store.Subscription
 	bc store.BusinessCard
+	o  options
 }
 
-func NewChat(c store.Chat, r store.Resume, a store.App, m store.Media, s store.Subscription, bc store.BusinessCard) Chat {
+func NewChat(c store.Chat, r store.Resume, a store.App, m store.Media, s store.Subscription, bc store.BusinessCard, opts ...Option) Chat {
 	return &chatService{
 		c:  c,
 		r:  r,
@@ -28,6 +29,7 @@ func NewChat(c store.Chat, r store.Resume, a store.App, m store.Media, s store.S
 		m:  m,
 		s:  s,
 		bc: bc,
+		o:  newOptions(opts),
 	}
 }
 
@@ -195,7 +197,7 @@ func (s *chatService) Get(ctx context.Context, bundleID, chatID, userID string) 
 		if userID == jobSeekerID {
 			chat.AccessStatus = models.AccessStatusUnlocked
 		} else if chat.AccessStatus != models.AccessStatusUnlocked &&
-			subscribed(ctx, s.s, app.ID, userID) {
+			s.o.unlocks(ctx, s.s, app.ID, userID) {
 			chat.AccessStatus = models.AccessStatusUnlocked
 		}
 
@@ -311,15 +313,8 @@ func (s *chatService) GetChats(ctx context.Context, bundleID, userID string, nex
 		}
 	}
 
-	// Subscription: query once
-	var subscription *models.UserSubscription
-	if len(hireChatIDs) > 0 {
-		subscription, err = s.s.Get(ctx, app.ID, userID)
-		if err != nil && err != sql.ErrNoRows {
-			logging.Errorw(ctx, "failed to get subscription", "err", err, "appID", app.ID, "userID", userID)
-		}
-	}
-	isSubscribed := subscription != nil && subscription.Status.HasOneOf(models.SubscriptionSubscribed)
+	// Resolved once for the page, not per room.
+	unlocks := len(hireChatIDs) > 0 && s.o.unlocks(ctx, s.s, app.ID, userID)
 
 	for i := range chats {
 		hireStatus := models.HireStatusInactive
@@ -345,7 +340,7 @@ func (s *chatService) GetChats(ctx context.Context, bundleID, userID string, nex
 
 			if userID == jobSeekerID {
 				chats[i].AccessStatus = models.AccessStatusUnlocked
-			} else if chats[i].AccessStatus != models.AccessStatusUnlocked && isSubscribed {
+			} else if chats[i].AccessStatus != models.AccessStatusUnlocked && unlocks {
 				chats[i].AccessStatus = models.AccessStatusUnlocked
 			}
 

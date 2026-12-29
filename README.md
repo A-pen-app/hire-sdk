@@ -268,6 +268,21 @@ type Subscription interface {
 - `AccessStatusLocked` (0): Chat not unlocked (recruiter hasn't paid)
 - `AccessStatusUnlocked` (1): Chat unlocked (via subscription or one-time ticket)
 
+The stored status is not the last word on read. For a room opened on a post,
+`Chat.Get` and `Chat.GetChats` report a locked room as unlocked for the applicant,
+for a viewer with a live subscription, and for a viewer the host app exempts;
+`Resume.ListRelations` and `Resume.GetRelation` do the same for a locked resume. A
+room with no post reports the stored status as is. The exemption is a predicate
+passed to both constructors; it changes what is reported, never what is stored:
+
+```go
+exempt := service.WithLockExemption(func(ctx context.Context, viewerID string) bool {
+    return needsNoSubscription(ctx, viewerID) // decided by the host app
+})
+chat := service.NewChat(chatStore, resumeStore, appStore, mediaStore, subStore, cardStore, exempt)
+resume := service.NewResume(resumeStore, appStore, chatStore, subStore, exempt)
+```
+
 **Chat Annotations**:
 - `None`: Regular chat
 - `Todo`: Marked as todo

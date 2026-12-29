@@ -16,22 +16,24 @@ type resumeService struct {
 	a store.App
 	c store.Chat
 	s store.Subscription
+	o options
 }
 
-func NewResume(r store.Resume, a store.App, c store.Chat, s store.Subscription) Resume {
+func NewResume(r store.Resume, a store.App, c store.Chat, s store.Subscription, opts ...Option) Resume {
 	return &resumeService{
 		r: r,
 		a: a,
 		c: c,
 		s: s,
+		o: newOptions(opts),
 	}
 }
 
 // visibleStatus is the chat rule applied to a relation: relation.UserID is the
 // owner, the counterpart of the room's job seeker.
-func visibleStatus(relation *models.ResumeRelation, viewerID string, isSubscribed bool) models.ResumeStatus {
+func visibleStatus(relation *models.ResumeRelation, viewerID string, unlocks bool) models.ResumeStatus {
 	if relation.Status == models.ResumeStatusUnlocked ||
-		viewerID == relation.UserID || isSubscribed {
+		viewerID == relation.UserID || unlocks {
 		return models.ResumeStatusUnlocked
 	}
 	return relation.Status
@@ -108,14 +110,14 @@ func (s *resumeService) ListRelations(ctx context.Context, bundleID, viewerID st
 		return nil, err
 	}
 	// Resolved once for the page, not per row.
-	isSubscribed := subscribed(ctx, s.s, app.ID, viewerID)
+	unlocks := s.o.unlocks(ctx, s.s, app.ID, viewerID)
 	for _, relation := range relations {
-		relation.Status = visibleStatus(relation, viewerID, isSubscribed)
+		relation.Status = visibleStatus(relation, viewerID, unlocks)
 	}
 	return relations, nil
 }
 
-// GetRelation is the store call with the viewer's subscription applied.
+// GetRelation is the store call with the lock rule applied for the viewer.
 func (s *resumeService) GetRelation(ctx context.Context, bundleID, viewerID string, opts ...models.GetRelationOptionFunc) (*models.ResumeRelation, error) {
 	app, err := s.a.GetByBundleID(ctx, bundleID)
 	if err != nil {
@@ -126,7 +128,7 @@ func (s *resumeService) GetRelation(ctx context.Context, bundleID, viewerID stri
 	if err != nil {
 		return nil, err
 	}
-	relation.Status = visibleStatus(relation, viewerID, subscribed(ctx, s.s, app.ID, viewerID))
+	relation.Status = visibleStatus(relation, viewerID, s.o.unlocks(ctx, s.s, app.ID, viewerID))
 	return relation, nil
 }
 

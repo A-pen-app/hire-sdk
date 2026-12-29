@@ -10,9 +10,47 @@ import (
 )
 
 // Who sees past a stored lock, on the chat screen and the received-resume screen
-// alike: the owner of the application always, a live subscription otherwise. The
-// check is one "||" at each site; what has to be shared is subscribed below,
-// which decides what counts as live and which way a failed lookup falls.
+// alike: the owner of the application always; otherwise a viewer the host app
+// exempts, or a live subscription. The check is one "||" at each site; what has
+// to be shared is unlocks below, which decides who is exempt, what counts as
+// live and which way a failed lookup falls.
+
+// LockExemption reports whether viewerID sees past a stored lock without a
+// subscription. The host app decides who that is; the SDK knows no such viewers.
+// A lookup that fails on the host's side should report false, so the stored
+// status stands, as with subscribed.
+type LockExemption func(ctx context.Context, viewerID string) bool
+
+// Option configures NewChat and NewResume.
+type Option func(*options)
+
+type options struct {
+	exempt LockExemption
+}
+
+// WithLockExemption sets the viewers the host app exempts from the lock.
+func WithLockExemption(f LockExemption) Option {
+	return func(o *options) {
+		o.exempt = f
+	}
+}
+
+func newOptions(opts []Option) options {
+	var o options
+	for _, apply := range opts {
+		apply(&o)
+	}
+	return o
+}
+
+// unlocks reports whether viewerID sees past a lock on an application they do
+// not own.
+func (o options) unlocks(ctx context.Context, s store.Subscription, appID, viewerID string) bool {
+	if o.exempt != nil && o.exempt(ctx, viewerID) {
+		return true
+	}
+	return subscribed(ctx, s, appID, viewerID)
+}
 
 // subscribed reads a failed lookup as "not subscribed": the stored status
 // stands, so the worst case is a lock a reload lifts.
